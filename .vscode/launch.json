@@ -1,0 +1,58 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        // ── Development ────────────────────────────────────────────────
+        {
+            "name": "Dev (debug)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "args": [
+                "--dart-define=ENV=dev",
+                "--dart-define=API_BASE_URL=https://dev.api.experience.app"
+            ]
+        },
+        {
+            "name": "Dev (profile)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile",
+            "args": [
+                "--dart-define=ENV=dev",
+                "--dart-define=API_BASE_URL=https://dev.api.experience.app"
+            ]
+        },
+        // ── Staging ────────────────────────────────────────────────────
+        {
+            "name": "Staging (debug)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "args": [
+                "--dart-define=ENV=staging",
+                "--dart-define=API_BASE_URL=https://staging.api.experience.app"
+            ]
+        },
+        {
+            "name": "Staging (profile)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile",
+            "args": [
+                "--dart-define=ENV=staging",
+                "--dart-define=API_BASE_URL=https://staging.api.experience.app"
+            ]
+        },
+        // ── Production ─────────────────────────────────────────────────
+        {
+            "name": "Production (release)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "args": [
+                "--dart-define=ENV=production",
+                "--dart-define=API_BASE_URL=https://api.experience.app"
+            ]
+        }
+    ]
+}
