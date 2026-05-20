@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../e-commerce/presentation/pages/products_page.dart';
 import '../providers/interests_provider.dart';
 import '../widgets/interest_tile.dart';
 import '../widgets/next_action_button.dart';
@@ -75,12 +77,26 @@ class InterestsPage extends ConsumerWidget {
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 itemCount: interests.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, index) {
                   final interest = interests[index];
                   return InterestTile(
                     interest: interest,
-                    onTap: () => notifier.toggle(interest.id),
+                    onTap: () {
+                      notifier.toggle(interest.id);
+                      final selectedStates = notifier.selected
+                          .map(
+                            (item) => {
+                              'id': item.id,
+                              'name': item.name,
+                              'isSelected': item.isSelected,
+                            },
+                          )
+                          .toList();
+                      debugPrint(
+                        'Selected states: $selectedStates',
+                      );
+                    },
                   );
                 },
               ),
@@ -94,7 +110,7 @@ class InterestsPage extends ConsumerWidget {
               child: NextActionButton(
                 onPressed: selectedCount > 0
                     ? () {
-                        // TODO: navegar a la siguiente pantalla
+                        context.go(ProductsPage.routeName);
                       }
                     : null,
                 backgroundColor: const Color(0xFF2D5BE3),
