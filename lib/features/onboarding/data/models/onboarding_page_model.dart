@@ -1,17 +1,26 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/entities/onboarding_page_entity.dart';
 
-class OnboardingPageModel extends OnboardingPageEntity {
-  const OnboardingPageModel({
-    required super.imageAsset,
-    required super.title,
-    required super.description,
-  });
+part 'onboarding_page_model.freezed.dart';
+part 'onboarding_page_model.g.dart';
 
-  factory OnboardingPageModel.fromJson(Map<String, dynamic> json) {
-    return OnboardingPageModel(
-      imageAsset: json['imageAsset'] as String,
-      title: json['title'] as String,
-      description: json['description'] as String,
-    );
-  }
+@freezed
+class OnboardingPageModel with _$OnboardingPageModel {
+  const factory OnboardingPageModel({
+    required String imageAsset,
+    required String title,
+    required String description,
+  }) = _OnboardingPageModel;
+
+  factory OnboardingPageModel.fromJson(Map<String, dynamic> json) =>
+      _$OnboardingPageModelFromJson(json);
+}
+
+extension OnboardingPageModelX on OnboardingPageModel {
+  OnboardingPageEntity toEntity() => OnboardingPageEntity(
+        imageAsset: imageAsset,
+        title: title,
+        description: description,
+      );
 }

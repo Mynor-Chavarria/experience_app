@@ -1,11 +1,12 @@
-class ProductEntity {
-  final String id;
-  final String name;
-  final double price;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const ProductEntity({
-    required this.id,
-    required this.name,
-    required this.price,
-  });
+part 'product_entity.freezed.dart';
+
+@freezed
+class ProductEntity with _$ProductEntity {
+  const factory ProductEntity({
+    required String id,
+    required String name,
+    required double price,
+  }) = _ProductEntity;
 }

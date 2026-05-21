@@ -1,31 +1,19 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import 'product_entity.dart';
 
-class CartItemEntity {
-  final ProductEntity product;
-  final int quantity;
-  final String colorName;
-  final String size;
+part 'cart_item_entity.freezed.dart';
 
-  const CartItemEntity({
-    required this.product,
-    required this.quantity,
-    required this.colorName,
-    required this.size,
-  });
+@freezed
+class CartItemEntity with _$CartItemEntity {
+  const factory CartItemEntity({
+    required ProductEntity product,
+    required int quantity,
+    required String colorName,
+    required String size,
+  }) = _CartItemEntity;
 
-  CartItemEntity copyWith({
-    ProductEntity? product,
-    int? quantity,
-    String? colorName,
-    String? size,
-  }) {
-    return CartItemEntity(
-      product: product ?? this.product,
-      quantity: quantity ?? this.quantity,
-      colorName: colorName ?? this.colorName,
-      size: size ?? this.size,
-    );
-  }
+  const CartItemEntity._();
 
   double get totalPrice => product.price * quantity;
 

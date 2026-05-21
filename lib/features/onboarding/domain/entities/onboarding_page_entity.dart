@@ -1,11 +1,12 @@
-class OnboardingPageEntity {
-  final String imageAsset;
-  final String title;
-  final String description;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const OnboardingPageEntity({
-    required this.imageAsset,
-    required this.title,
-    required this.description,
-  });
+part 'onboarding_page_entity.freezed.dart';
+
+@freezed
+class OnboardingPageEntity with _$OnboardingPageEntity {
+  const factory OnboardingPageEntity({
+    required String imageAsset,
+    required String title,
+    required String description,
+  }) = _OnboardingPageEntity;
 }

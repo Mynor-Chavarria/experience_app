@@ -1,17 +1,26 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/entities/interest_entity.dart';
 
-class InterestModel extends InterestEntity {
-  const InterestModel({
-    required super.id,
-    required super.name,
-    super.isSelected = false,
-  });
+part 'interest_model.freezed.dart';
+part 'interest_model.g.dart';
 
-  factory InterestModel.fromJson(Map<String, dynamic> json) {
-    return InterestModel(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      isSelected: (json['isSelected'] as bool?) ?? false,
-    );
-  }
+@freezed
+class InterestModel with _$InterestModel {
+  const factory InterestModel({
+    required String id,
+    required String name,
+    @Default(false) bool isSelected,
+  }) = _InterestModel;
+
+  factory InterestModel.fromJson(Map<String, dynamic> json) =>
+      _$InterestModelFromJson(json);
+}
+
+extension InterestModelX on InterestModel {
+  InterestEntity toEntity() => InterestEntity(
+        id: id,
+        name: name,
+        isSelected: isSelected,
+      );
 }

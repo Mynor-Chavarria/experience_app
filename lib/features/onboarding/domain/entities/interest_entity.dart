@@ -1,19 +1,12 @@
-class InterestEntity {
-  final String id;
-  final String name;
-  final bool isSelected;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const InterestEntity({
-    required this.id,
-    required this.name,
-    this.isSelected = false,
-  });
+part 'interest_entity.freezed.dart';
 
-  InterestEntity copyWith({bool? isSelected}) {
-    return InterestEntity(
-      id: id,
-      name: name,
-      isSelected: isSelected ?? this.isSelected,
-    );
-  }
+@freezed
+class InterestEntity with _$InterestEntity {
+  const factory InterestEntity({
+    required String id,
+    required String name,
+    @Default(false) bool isSelected,
+  }) = _InterestEntity;
 }

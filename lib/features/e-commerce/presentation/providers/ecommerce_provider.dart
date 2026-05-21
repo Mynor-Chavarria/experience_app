@@ -110,7 +110,6 @@ class CartNotifier extends Notifier<List<CartItemEntity>> {
     }
     state = updated;
   }
-
 }
 
 final cartProvider = NotifierProvider<CartNotifier, List<CartItemEntity>>(
