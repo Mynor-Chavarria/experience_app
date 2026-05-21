@@ -4,9 +4,11 @@ class EcommerceHomeAppBar extends StatelessWidget {
   const EcommerceHomeAppBar({
     super.key,
     required this.cartCount,
+    required this.onCartTap,
   });
 
   final int cartCount;
+  final VoidCallback onCartTap;
 
   @override
   Widget build(BuildContext context) {
@@ -18,36 +20,39 @@ class EcommerceHomeAppBar extends StatelessWidget {
           const Spacer(),
           const Icon(Icons.favorite_border, size: 34, color: Color(0xFF2D2E33)),
           const SizedBox(width: 12),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Icon(
-                Icons.shopping_bag_outlined,
-                size: 32,
-                color: Color(0xFF2D2E33),
-              ),
-              Positioned(
-                right: -6,
-                top: -6,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF006FFD),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    '$cartCount',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
+          GestureDetector(
+            onTap: onCartTap,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(
+                  Icons.shopping_bag_outlined,
+                  size: 32,
+                  color: Color(0xFF2D2E33),
+                ),
+                Positioned(
+                  right: -6,
+                  top: -6,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF006FFD),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '$cartCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

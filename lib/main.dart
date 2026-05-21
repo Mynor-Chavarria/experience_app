@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/e-commerce/presentation/pages/cart_page.dart';
+import 'features/e-commerce/domain/entities/product_entity.dart';
+import 'features/e-commerce/presentation/pages/product_detail_page.dart';
 import 'features/e-commerce/presentation/pages/products_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
 import 'features/onboarding/presentation/pages/interests_page.dart';
@@ -20,6 +23,20 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: ProductsPage.routeName,
       builder: (context, state) => const ProductsPage(),
+    ),
+    GoRoute(
+      path: CartPage.routeName,
+      builder: (context, state) => const CartPage(),
+    ),
+    GoRoute(
+      path: ProductDetailPage.routeName,
+      builder: (context, state) {
+        final product = state.extra;
+        if (product is! ProductEntity) {
+          return const ProductsPage();
+        }
+        return ProductDetailPage(product: product);
+      },
     ),
   ],
 );

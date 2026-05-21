@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/datasource/ecommerce_local_datasource.dart';
 import '../../data/repositories/ecommerce_repository_impl.dart';
 import '../../domain/entities/banner_entity.dart';
+import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/entities/product_entity.dart';
-import '../../domain/usecases/get_cart_count_usecase.dart';
 import '../../domain/usecases/get_home_banners_usecase.dart';
 import '../../domain/usecases/get_perfect_for_you_products_usecase.dart';
 import '../../domain/usecases/get_summer_products_usecase.dart';
@@ -31,10 +31,6 @@ final getSummerProductsUsecaseProvider = Provider<GetSummerProductsUsecase>(
   (ref) => GetSummerProductsUsecase(ref.watch(ecommerceRepositoryProvider)),
 );
 
-final getCartCountUsecaseProvider = Provider<GetCartCountUsecase>(
-  (ref) => GetCartCountUsecase(ref.watch(ecommerceRepositoryProvider)),
-);
-
 final homeBannersProvider = Provider<List<BannerEntity>>(
   (ref) => ref.watch(getHomeBannersUsecaseProvider)(),
 );
@@ -45,10 +41,6 @@ final perfectForYouProductsProvider = Provider<List<ProductEntity>>(
 
 final summerProductsProvider = Provider<List<ProductEntity>>(
   (ref) => ref.watch(getSummerProductsUsecaseProvider)(),
-);
-
-final cartCountProvider = Provider<int>(
-  (ref) => ref.watch(getCartCountUsecaseProvider)(),
 );
 
 class BannerIndexNotifier extends Notifier<int> {
@@ -71,4 +63,64 @@ class HomeTabNotifier extends Notifier<int> {
 
 final homeTabProvider = NotifierProvider<HomeTabNotifier, int>(
   HomeTabNotifier.new,
+);
+
+// ── Cart ──────────────────────────────────────────────────────────────────────
+
+class CartNotifier extends Notifier<List<CartItemEntity>> {
+  @override
+  List<CartItemEntity> build() => [];
+
+  void addItem(CartItemEntity item) {
+    final index = state.indexWhere(
+      (e) =>
+          e.product.id == item.product.id &&
+          e.colorName == item.colorName &&
+          e.size == item.size,
+    );
+    if (index >= 0) {
+      final updated = List<CartItemEntity>.from(state);
+      updated[index] =
+          updated[index].copyWith(quantity: updated[index].quantity + 1);
+      state = updated;
+    } else {
+      state = [...state, item];
+    }
+  }
+
+  void removeItem(int index) {
+    final updated = List<CartItemEntity>.from(state);
+    updated.removeAt(index);
+    state = updated;
+  }
+
+  void increment(int index) {
+    final updated = List<CartItemEntity>.from(state);
+    updated[index] = updated[index].copyWith(quantity: updated[index].quantity + 1);
+    state = updated;
+  }
+
+  void decrement(int index) {
+    final updated = List<CartItemEntity>.from(state);
+    if (updated[index].quantity <= 1) {
+      updated.removeAt(index);
+    } else {
+      updated[index] =
+          updated[index].copyWith(quantity: updated[index].quantity - 1);
+    }
+    state = updated;
+  }
+
+}
+
+final cartProvider = NotifierProvider<CartNotifier, List<CartItemEntity>>(
+  CartNotifier.new,
+);
+
+final cartTotalProvider = Provider<double>(
+  (ref) => ref.watch(cartProvider).fold(0.0, (sum, item) => sum + item.totalPrice),
+);
+
+final cartItemsCountProvider = Provider<int>(
+  (ref) => ref.watch(cartProvider).fold(0, (sum, item) => sum + item.quantity),
 );

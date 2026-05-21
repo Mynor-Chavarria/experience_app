@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/product_entity.dart';
 import '../providers/ecommerce_provider.dart';
+import 'cart_page.dart';
+import 'product_detail_page.dart';
 import '../widgets/ecommerce_bottom_nav_bar.dart';
 import '../widgets/ecommerce_home_app_bar.dart';
 import '../widgets/home_banner_carousel.dart';
@@ -37,7 +40,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
   Widget build(BuildContext context) {
     final banners = ref.watch(homeBannersProvider);
     final currentBannerIndex = ref.watch(bannerIndexProvider);
-    final cartCount = ref.watch(cartCountProvider);
+    final cartCount = ref.watch(cartItemsCountProvider);
     final tabIndex = ref.watch(homeTabProvider);
     final perfectForYouProducts = ref.watch(perfectForYouProductsProvider);
     final summerProducts = ref.watch(summerProductsProvider);
@@ -52,7 +55,10 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    EcommerceHomeAppBar(cartCount: cartCount),
+                    EcommerceHomeAppBar(
+                      cartCount: cartCount,
+                      onCartTap: () => context.push(CartPage.routeName),
+                    ),
                     HomeBannerCarousel(
                       banners: banners,
                       currentIndex: currentBannerIndex,
@@ -64,11 +70,27 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                     const SizedBox(height: 26),
                     const ProductSectionHeader(title: 'Perfect for you'),
                     const SizedBox(height: 14),
-                    _ProductHorizontalList(products: perfectForYouProducts),
+                    _ProductHorizontalList(
+                      products: perfectForYouProducts,
+                      onProductTap: (product) {
+                        context.push(
+                          ProductDetailPage.routeName,
+                          extra: product,
+                        );
+                      },
+                    ),
                     const SizedBox(height: 26),
                     const ProductSectionHeader(title: 'For this summer'),
                     const SizedBox(height: 14),
-                    _ProductHorizontalList(products: summerProducts),
+                    _ProductHorizontalList(
+                      products: summerProducts,
+                      onProductTap: (product) {
+                        context.push(
+                          ProductDetailPage.routeName,
+                          extra: product,
+                        );
+                      },
+                    ),
                     const SizedBox(height: 18),
                   ],
                 ),
@@ -88,9 +110,13 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
 }
 
 class _ProductHorizontalList extends StatelessWidget {
-  const _ProductHorizontalList({required this.products});
+  const _ProductHorizontalList({
+    required this.products,
+    required this.onProductTap,
+  });
 
   final List<ProductEntity> products;
+  final ValueChanged<ProductEntity> onProductTap;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +125,10 @@ class _ProductHorizontalList extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 22),
-        itemBuilder: (context, index) => ProductCard(product: products[index]),
+        itemBuilder: (context, index) => ProductCard(
+          product: products[index],
+          onTap: () => onProductTap(products[index]),
+        ),
         separatorBuilder: (context, index) => const SizedBox(width: 14),
         itemCount: products.length,
       ),
