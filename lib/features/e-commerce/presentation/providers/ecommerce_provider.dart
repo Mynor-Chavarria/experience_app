@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/local_storage/local_storage_service.dart';
 import '../../data/datasource/ecommerce_local_datasource.dart';
 import '../../data/repositories/ecommerce_repository_impl.dart';
 import '../../domain/entities/banner_entity.dart';
@@ -69,7 +72,13 @@ final homeTabProvider = NotifierProvider<HomeTabNotifier, int>(
 
 class CartNotifier extends Notifier<List<CartItemEntity>> {
   @override
-  List<CartItemEntity> build() => [];
+  List<CartItemEntity> build() =>
+      ref.watch(localStorageServiceProvider).getCartItems();
+
+  void _setAndPersist(List<CartItemEntity> updated) {
+    state = updated;
+    unawaited(ref.read(localStorageServiceProvider).saveCartItems(updated));
+  }
 
   void addItem(CartItemEntity item) {
     final index = state.indexWhere(
@@ -82,22 +91,22 @@ class CartNotifier extends Notifier<List<CartItemEntity>> {
       final updated = List<CartItemEntity>.from(state);
       updated[index] =
           updated[index].copyWith(quantity: updated[index].quantity + 1);
-      state = updated;
+      _setAndPersist(updated);
     } else {
-      state = [...state, item];
+      _setAndPersist([...state, item]);
     }
   }
 
   void removeItem(int index) {
     final updated = List<CartItemEntity>.from(state);
     updated.removeAt(index);
-    state = updated;
+    _setAndPersist(updated);
   }
 
   void increment(int index) {
     final updated = List<CartItemEntity>.from(state);
     updated[index] = updated[index].copyWith(quantity: updated[index].quantity + 1);
-    state = updated;
+    _setAndPersist(updated);
   }
 
   void decrement(int index) {
@@ -108,7 +117,7 @@ class CartNotifier extends Notifier<List<CartItemEntity>> {
       updated[index] =
           updated[index].copyWith(quantity: updated[index].quantity - 1);
     }
-    state = updated;
+    _setAndPersist(updated);
   }
 }
 

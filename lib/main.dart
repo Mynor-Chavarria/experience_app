@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/local_storage/local_storage_service.dart';
 import 'features/e-commerce/presentation/pages/cart_page.dart';
 import 'features/e-commerce/domain/entities/product_entity.dart';
 import 'features/e-commerce/presentation/pages/product_detail_page.dart';
@@ -41,8 +43,18 @@ final GoRouter _router = GoRouter(
   ],
 );
 
-void main() {
-  runApp(const ProviderScope(child: MainApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {
