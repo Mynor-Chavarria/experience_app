@@ -10,6 +10,7 @@ import 'features/e-commerce/presentation/pages/product_detail_page.dart';
 import 'features/e-commerce/presentation/pages/products_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
 import 'features/onboarding/presentation/pages/interests_page.dart';
+import 'features/payment/presentation/pages/checkout_page.dart';
 
 final GoRouter _router = GoRouter(
   initialLocation: OnboardingPage.routeName,
@@ -31,6 +32,10 @@ final GoRouter _router = GoRouter(
       builder: (context, state) => const CartPage(),
     ),
     GoRoute(
+      path: CheckoutPage.routeName,
+      builder: (context, state) => const CheckoutPage(),
+    ),
+    GoRoute(
       path: ProductDetailPage.routeName,
       builder: (context, state) {
         final product = state.extra;
@@ -49,9 +54,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-      ],
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const MainApp(),
     ),
   );

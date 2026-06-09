@@ -7,12 +7,14 @@ class NextActionButton extends StatelessWidget {
     this.label = 'Next',
     this.backgroundColor = const Color(0xFF006FFD),
     this.disabledBackgroundColor,
+    this.isLoading = false,
   });
 
   final VoidCallback? onPressed;
   final String label;
   final Color backgroundColor;
   final Color? disabledBackgroundColor;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +22,7 @@ class NextActionButton extends StatelessWidget {
       width: double.infinity,
       height: 52,
       child: ElevatedButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor,
           disabledBackgroundColor: disabledBackgroundColor,
@@ -30,13 +32,22 @@ class NextActionButton extends StatelessWidget {
           ),
           elevation: 0,
         ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        child: isLoading
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.4,
+                  color: Colors.white,
+                ),
+              )
+            : Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
       ),
     );
   }

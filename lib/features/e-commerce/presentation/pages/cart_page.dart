@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/cart_item_entity.dart';
+import '../../../payment/presentation/pages/checkout_page.dart';
 import '../providers/ecommerce_provider.dart';
 
 class CartPage extends ConsumerWidget {
@@ -29,10 +31,8 @@ class CartPage extends ConsumerWidget {
                         vertical: 16,
                       ),
                       itemCount: cartItems.length,
-                      separatorBuilder: (_, __) => const Divider(
-                        height: 1,
-                        color: Color(0xFFE8E9EE),
-                      ),
+                      separatorBuilder: (context, index) =>
+                          const Divider(height: 1, color: Color(0xFFE8E9EE)),
                       itemBuilder: (context, index) {
                         return _CartItemTile(
                           item: cartItems[index],
@@ -187,10 +187,7 @@ class _QuantityStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _StepperButton(
-          icon: Icons.remove,
-          onTap: onDecrement,
-        ),
+        _StepperButton(icon: Icons.remove, onTap: onDecrement),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
@@ -202,10 +199,7 @@ class _QuantityStepper extends StatelessWidget {
             ),
           ),
         ),
-        _StepperButton(
-          icon: Icons.add,
-          onTap: onIncrement,
-        ),
+        _StepperButton(icon: Icons.add, onTap: onIncrement),
       ],
     );
   }
@@ -228,11 +222,7 @@ class _StepperButton extends StatelessWidget {
           color: Color(0xFFD9E8FC),
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          icon,
-          size: 16,
-          color: const Color(0xFF1674EA),
-        ),
+        child: Icon(icon, size: 16, color: const Color(0xFF1674EA)),
       ),
     );
   }
@@ -249,9 +239,7 @@ class _CartFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-      decoration: const BoxDecoration(
-        color: Color(0xFFF5F6FA),
-      ),
+      decoration: const BoxDecoration(color: Color(0xFFF5F6FA)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -260,10 +248,7 @@ class _CartFooter extends StatelessWidget {
             children: [
               const Text(
                 'Total',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Color(0xFF7B7E87),
-                ),
+                style: TextStyle(fontSize: 15, color: Color(0xFF7B7E87)),
               ),
               Text(
                 'Q ${total.toStringAsFixed(2)}',
@@ -279,7 +264,9 @@ class _CartFooter extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: total > 0
+                  ? () => context.push(CheckoutPage.routeName)
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF1674EA),
                 foregroundColor: Colors.white,
@@ -313,18 +300,11 @@ class _EmptyCart extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.shopping_bag_outlined,
-            size: 64,
-            color: Color(0xFFB6B9C0),
-          ),
+          Icon(Icons.shopping_bag_outlined, size: 64, color: Color(0xFFB6B9C0)),
           SizedBox(height: 16),
           Text(
             'Your bag is empty',
-            style: TextStyle(
-              fontSize: 16,
-              color: Color(0xFF7B7E87),
-            ),
+            style: TextStyle(fontSize: 16, color: Color(0xFF7B7E87)),
           ),
         ],
       ),
