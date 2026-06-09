@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "290578775508",
+    "project_id": "experience-app-e2f71",
+    "storage_bucket": "experience-app-e2f71.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:290578775508:android:3d4311556cad77ab772a41",
+        "android_client_info": {
+          "package_name": "com.example.experience_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBr6bIjDt3mgWPO41ERhxbqP6bn34n9jaI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

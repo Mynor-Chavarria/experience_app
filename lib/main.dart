@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,13 +9,18 @@ import 'features/e-commerce/presentation/pages/cart_page.dart';
 import 'features/e-commerce/domain/entities/product_entity.dart';
 import 'features/e-commerce/presentation/pages/product_detail_page.dart';
 import 'features/e-commerce/presentation/pages/products_page.dart';
+import 'features/auth/presentation/pages/login_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
 import 'features/onboarding/presentation/pages/interests_page.dart';
 import 'features/payment/presentation/pages/checkout_page.dart';
 
 final GoRouter _router = GoRouter(
-  initialLocation: OnboardingPage.routeName,
+  initialLocation: LoginPage.routeName,
   routes: [
+    GoRoute(
+      path: LoginPage.routeName,
+      builder: (context, state) => const LoginPage(),
+    ),
     GoRoute(
       path: OnboardingPage.routeName,
       builder: (context, state) => const OnboardingPage(),
@@ -50,6 +56,7 @@ final GoRouter _router = GoRouter(
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
