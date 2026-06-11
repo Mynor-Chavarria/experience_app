@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../e-commerce/presentation/pages/products_page.dart';
 import '../../../onboarding/presentation/widgets/next_action_button.dart';
 import '../../data/repositories/auth_repository_impl.dart';
+import 'sign_up_page.dart';
 import '../providers/auth_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -154,6 +155,34 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   isLoading: authState.isLoading,
                                   onPressed: _submit,
                                   backgroundColor: const Color(0xFF0878FF),
+                                ),
+                                const SizedBox(height: 16),
+                                Center(
+                                  child: TextButton(
+                                    onPressed: authState.isLoading
+                                        ? null
+                                        : () => context.push(
+                                            SignUpPage.routeName,
+                                          ),
+                                    child: const Text.rich(
+                                      TextSpan(
+                                        text: 'Not a member? ',
+                                        style: TextStyle(
+                                          color: Color(0xFF9A9CA8),
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        children: [
+                                          TextSpan(
+                                            text: 'Register now',
+                                            style: TextStyle(
+                                              color: Color(0xFF006FFD),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),

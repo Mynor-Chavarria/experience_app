@@ -7,6 +7,7 @@ import '../../domain/entities/auth_user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/send_password_reset_email_usecase.dart';
 import '../../domain/usecases/sign_in_with_email_and_password_usecase.dart';
+import '../../domain/usecases/sign_up_with_email_and_password_usecase.dart';
 
 final firebaseAuthProvider = Provider<FirebaseAuth>((_) {
   return FirebaseAuth.instance;
@@ -26,6 +27,12 @@ final signInWithEmailAndPasswordUsecaseProvider =
           SignInWithEmailAndPasswordUsecase(ref.watch(authRepositoryProvider)),
     );
 
+final signUpWithEmailAndPasswordUsecaseProvider =
+    Provider<SignUpWithEmailAndPasswordUsecase>(
+      (ref) =>
+          SignUpWithEmailAndPasswordUsecase(ref.watch(authRepositoryProvider)),
+    );
+
 final sendPasswordResetEmailUsecaseProvider =
     Provider<SendPasswordResetEmailUsecase>(
       (ref) => SendPasswordResetEmailUsecase(ref.watch(authRepositoryProvider)),
@@ -42,6 +49,22 @@ class AuthController extends AsyncNotifier<AuthUserEntity?> {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
       () => ref.read(signInWithEmailAndPasswordUsecaseProvider)(
+        email: email,
+        password: password,
+      ),
+    );
+    return state.valueOrNull;
+  }
+
+  Future<AuthUserEntity?> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => ref.read(signUpWithEmailAndPasswordUsecaseProvider)(
+        name: name,
         email: email,
         password: password,
       ),

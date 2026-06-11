@@ -10,6 +10,23 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDatasource remoteDatasource;
 
   @override
+  Future<AuthUserEntity> signUpWithEmailAndPassword({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      return await remoteDatasource.signUpWithEmailAndPassword(
+        name: name.trim(),
+        email: email.trim(),
+        password: password,
+      );
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_messageForCode(error.code));
+    }
+  }
+
+  @override
   Future<AuthUserEntity> signInWithEmailAndPassword({
     required String email,
     required String password,
@@ -40,6 +57,9 @@ class AuthRepositoryImpl implements AuthRepository {
       'user-not-found' => 'No account was found for this email.',
       'wrong-password' => 'The password is incorrect.',
       'invalid-credential' => 'The email or password is incorrect.',
+      'email-already-in-use' => 'This email is already registered.',
+      'weak-password' => 'Use a stronger password.',
+      'operation-not-allowed' => 'Email and password sign up is not enabled.',
       'network-request-failed' => 'Check your internet connection.',
       _ => 'Authentication failed. Try again.',
     };
