@@ -8,5 +8,8 @@ class ProductEntity with _$ProductEntity {
     required String id,
     required String name,
     required double price,
+    @Default('') String image,
+    @Default('') String categoryId,
+    @Default('') String categoryName,
   }) = _ProductEntity;
 }

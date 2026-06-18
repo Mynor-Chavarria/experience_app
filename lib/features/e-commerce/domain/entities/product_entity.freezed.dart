@@ -20,6 +20,9 @@ mixin _$ProductEntity {
   String get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   double get price => throw _privateConstructorUsedError;
+  String get image => throw _privateConstructorUsedError;
+  String get categoryId => throw _privateConstructorUsedError;
+  String get categoryName => throw _privateConstructorUsedError;
 
   /// Create a copy of ProductEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -35,7 +38,14 @@ abstract class $ProductEntityCopyWith<$Res> {
     $Res Function(ProductEntity) then,
   ) = _$ProductEntityCopyWithImpl<$Res, ProductEntity>;
   @useResult
-  $Res call({String id, String name, double price});
+  $Res call({
+    String id,
+    String name,
+    double price,
+    String image,
+    String categoryId,
+    String categoryName,
+  });
 }
 
 /// @nodoc
@@ -52,7 +62,14 @@ class _$ProductEntityCopyWithImpl<$Res, $Val extends ProductEntity>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? id = null, Object? name = null, Object? price = null}) {
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? price = null,
+    Object? image = null,
+    Object? categoryId = null,
+    Object? categoryName = null,
+  }) {
     return _then(
       _value.copyWith(
             id: null == id
@@ -67,6 +84,18 @@ class _$ProductEntityCopyWithImpl<$Res, $Val extends ProductEntity>
                 ? _value.price
                 : price // ignore: cast_nullable_to_non_nullable
                       as double,
+            image: null == image
+                ? _value.image
+                : image // ignore: cast_nullable_to_non_nullable
+                      as String,
+            categoryId: null == categoryId
+                ? _value.categoryId
+                : categoryId // ignore: cast_nullable_to_non_nullable
+                      as String,
+            categoryName: null == categoryName
+                ? _value.categoryName
+                : categoryName // ignore: cast_nullable_to_non_nullable
+                      as String,
           )
           as $Val,
     );
@@ -82,7 +111,14 @@ abstract class _$$ProductEntityImplCopyWith<$Res>
   ) = __$$ProductEntityImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String id, String name, double price});
+  $Res call({
+    String id,
+    String name,
+    double price,
+    String image,
+    String categoryId,
+    String categoryName,
+  });
 }
 
 /// @nodoc
@@ -98,7 +134,14 @@ class __$$ProductEntityImplCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? id = null, Object? name = null, Object? price = null}) {
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? price = null,
+    Object? image = null,
+    Object? categoryId = null,
+    Object? categoryName = null,
+  }) {
     return _then(
       _$ProductEntityImpl(
         id: null == id
@@ -113,6 +156,18 @@ class __$$ProductEntityImplCopyWithImpl<$Res>
             ? _value.price
             : price // ignore: cast_nullable_to_non_nullable
                   as double,
+        image: null == image
+            ? _value.image
+            : image // ignore: cast_nullable_to_non_nullable
+                  as String,
+        categoryId: null == categoryId
+            ? _value.categoryId
+            : categoryId // ignore: cast_nullable_to_non_nullable
+                  as String,
+        categoryName: null == categoryName
+            ? _value.categoryName
+            : categoryName // ignore: cast_nullable_to_non_nullable
+                  as String,
       ),
     );
   }
@@ -125,6 +180,9 @@ class _$ProductEntityImpl implements _ProductEntity {
     required this.id,
     required this.name,
     required this.price,
+    this.image = '',
+    this.categoryId = '',
+    this.categoryName = '',
   });
 
   @override
@@ -133,10 +191,19 @@ class _$ProductEntityImpl implements _ProductEntity {
   final String name;
   @override
   final double price;
+  @override
+  @JsonKey()
+  final String image;
+  @override
+  @JsonKey()
+  final String categoryId;
+  @override
+  @JsonKey()
+  final String categoryName;
 
   @override
   String toString() {
-    return 'ProductEntity(id: $id, name: $name, price: $price)';
+    return 'ProductEntity(id: $id, name: $name, price: $price, image: $image, categoryId: $categoryId, categoryName: $categoryName)';
   }
 
   @override
@@ -146,11 +213,24 @@ class _$ProductEntityImpl implements _ProductEntity {
             other is _$ProductEntityImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.price, price) || other.price == price));
+            (identical(other.price, price) || other.price == price) &&
+            (identical(other.image, image) || other.image == image) &&
+            (identical(other.categoryId, categoryId) ||
+                other.categoryId == categoryId) &&
+            (identical(other.categoryName, categoryName) ||
+                other.categoryName == categoryName));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, price);
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    name,
+    price,
+    image,
+    categoryId,
+    categoryName,
+  );
 
   /// Create a copy of ProductEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -166,6 +246,9 @@ abstract class _ProductEntity implements ProductEntity {
     required final String id,
     required final String name,
     required final double price,
+    final String image,
+    final String categoryId,
+    final String categoryName,
   }) = _$ProductEntityImpl;
 
   @override
@@ -174,6 +257,12 @@ abstract class _ProductEntity implements ProductEntity {
   String get name;
   @override
   double get price;
+  @override
+  String get image;
+  @override
+  String get categoryId;
+  @override
+  String get categoryName;
 
   /// Create a copy of ProductEntity
   /// with the given fields replaced by the non-null parameter values.

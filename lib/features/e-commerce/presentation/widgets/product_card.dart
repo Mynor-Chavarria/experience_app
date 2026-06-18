@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/product_entity.dart';
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({
-    super.key,
-    required this.product,
-    this.onTap,
-  });
+  const ProductCard({super.key, required this.product, this.onTap});
 
   final ProductEntity product;
   final VoidCallback? onTap;
@@ -25,16 +21,17 @@ class ProductCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
+                SizedBox(
                   height: 152,
                   width: double.infinity,
-                  color: const Color(0xFFD8E2F0),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.image_outlined,
-                    size: 48,
-                    color: Color(0xFF9FC8F5),
-                  ),
+                  child: product.image.isEmpty
+                      ? const _ProductImagePlaceholder()
+                      : Image.network(
+                          product.image,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              const _ProductImagePlaceholder(),
+                        ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
@@ -65,6 +62,20 @@ class ProductCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ProductImagePlaceholder extends StatelessWidget {
+  const _ProductImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: Color(0xFFD8E2F0),
+      child: Center(
+        child: Icon(Icons.image_outlined, size: 48, color: Color(0xFF9FC8F5)),
       ),
     );
   }

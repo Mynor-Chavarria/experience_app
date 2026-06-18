@@ -6,5 +6,5 @@ class GetSummerProductsUsecase {
 
   GetSummerProductsUsecase(this.repository);
 
-  List<ProductEntity> call() => repository.getSummerProducts();
+  Future<List<ProductEntity>> call() => repository.getSummerProducts();
 }

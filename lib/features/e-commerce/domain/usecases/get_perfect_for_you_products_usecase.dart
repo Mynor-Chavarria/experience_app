@@ -6,5 +6,5 @@ class GetPerfectForYouProductsUsecase {
 
   GetPerfectForYouProductsUsecase(this.repository);
 
-  List<ProductEntity> call() => repository.getPerfectForYouProducts();
+  Future<List<ProductEntity>> call() => repository.getPerfectForYouProducts();
 }

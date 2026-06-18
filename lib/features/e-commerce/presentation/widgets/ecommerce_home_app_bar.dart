@@ -34,7 +34,10 @@ class EcommerceHomeAppBar extends StatelessWidget {
                   right: -6,
                   top: -6,
                   child: Container(
-                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                    constraints: const BoxConstraints(
+                      minWidth: 18,
+                      minHeight: 18,
+                    ),
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: const BoxDecoration(
                       color: Color(0xFF006FFD),

@@ -31,7 +31,9 @@ class EcommerceBottomNavBar extends StatelessWidget {
           children: List.generate(_items.length, (index) {
             final item = _items[index];
             final isActive = currentIndex == index;
-            final color = isActive ? const Color(0xFF006FFD) : const Color(0xFFC5C9D4);
+            final color = isActive
+                ? const Color(0xFF006FFD)
+                : const Color(0xFFC5C9D4);
 
             return Expanded(
               child: GestureDetector(
@@ -44,7 +46,9 @@ class EcommerceBottomNavBar extends StatelessWidget {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: isActive ? const Color(0xFF006FFD) : Colors.transparent,
+                        color: isActive
+                            ? const Color(0xFF006FFD)
+                            : Colors.transparent,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -58,8 +62,12 @@ class EcommerceBottomNavBar extends StatelessWidget {
                       item.$1,
                       style: TextStyle(
                         fontSize: 14,
-                        color: isActive ? const Color(0xFF2D2E33) : const Color(0xFF7D808A),
-                        fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                        color: isActive
+                            ? const Color(0xFF2D2E33)
+                            : const Color(0xFF7D808A),
+                        fontWeight: isActive
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                   ],

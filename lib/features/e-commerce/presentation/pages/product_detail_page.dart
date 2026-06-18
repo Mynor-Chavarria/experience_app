@@ -8,10 +8,7 @@ import '../providers/ecommerce_provider.dart';
 import 'cart_page.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
-  const ProductDetailPage({
-    super.key,
-    required this.product,
-  });
+  const ProductDetailPage({super.key, required this.product});
 
   static const routeName = '/products/detail';
 
@@ -47,6 +44,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _DetailImageHeader(
+                imageUrl: product.image,
                 selectedImageIndex: _selectedImageIndex,
                 onCloseTap: () => Navigator.of(context).pop(),
                 onDotTap: (index) {
@@ -156,7 +154,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         onPressed: () {
-                          ref.read(cartProvider.notifier).addItem(
+                          ref
+                              .read(cartProvider.notifier)
+                              .addItem(
                                 CartItemEntity(
                                   product: widget.product,
                                   quantity: 1,
@@ -196,11 +196,13 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
 class _DetailImageHeader extends StatelessWidget {
   const _DetailImageHeader({
+    required this.imageUrl,
     required this.selectedImageIndex,
     required this.onCloseTap,
     required this.onDotTap,
   });
 
+  final String imageUrl;
   final int selectedImageIndex;
   final VoidCallback onCloseTap;
   final ValueChanged<int> onDotTap;
@@ -221,20 +223,18 @@ class _DetailImageHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 58),
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: const Color(0xFFD7E5FA),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.image_outlined,
-              color: Color(0xFF8EB7F1),
-              size: 30,
-            ),
+          SizedBox(
+            width: double.infinity,
+            height: 190,
+            child: imageUrl.isEmpty
+                ? const _DetailImagePlaceholder()
+                : Image.network(
+                    imageUrl,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const _DetailImagePlaceholder(),
+                  ),
           ),
-          const SizedBox(height: 90),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(
@@ -259,6 +259,29 @@ class _DetailImageHeader extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DetailImagePlaceholder extends StatelessWidget {
+  const _DetailImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 58,
+        height: 58,
+        decoration: BoxDecoration(
+          color: const Color(0xFFD7E5FA),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Icon(
+          Icons.image_outlined,
+          color: Color(0xFF8EB7F1),
+          size: 30,
+        ),
       ),
     );
   }
@@ -320,10 +343,7 @@ class _ColorOption extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           if (selected)
             Container(
@@ -333,11 +353,7 @@ class _ColorOption extends StatelessWidget {
                 color: Color(0xFF1674EA),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.check,
-                size: 12,
-                color: Colors.white,
-              ),
+              child: const Icon(Icons.check, size: 12, color: Colors.white),
             ),
         ],
       ),
