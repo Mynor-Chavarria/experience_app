@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../auth/presentation/pages/login_page.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_entity.dart';
 import '../providers/ecommerce_provider.dart';
@@ -60,6 +62,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                     EcommerceHomeAppBar(
                       cartCount: cartCount,
                       onCartTap: () => context.push(CartPage.routeName),
+                      onSignOutTap: _signOut,
                     ),
                     HomeBannerCarousel(
                       banners: banners,
@@ -138,6 +141,13 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     }
 
     return selectedCategory.first.name;
+  }
+
+  Future<void> _signOut() async {
+    final signedOut = await ref.read(authControllerProvider.notifier).signOut();
+    if (signedOut && mounted) {
+      context.go(LoginPage.routeName);
+    }
   }
 }
 

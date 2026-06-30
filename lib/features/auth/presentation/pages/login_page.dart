@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../e-commerce/presentation/pages/admin_products_page.dart';
 import '../../../e-commerce/presentation/pages/products_page.dart';
 import '../../../onboarding/presentation/widgets/next_action_button.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -222,7 +223,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     if (user != null && mounted) {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      context.go(ProductsPage.routeName);
+      context.go(
+        user.isAdmin ? AdminProductsPage.routeName : ProductsPage.routeName,
+      );
     }
   }
 

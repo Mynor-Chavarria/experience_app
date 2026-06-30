@@ -54,6 +54,58 @@ class EcommerceRepositoryImpl implements EcommerceRepository {
   }
 
   @override
+  Future<void> createCategory({required String name}) {
+    return firestoreDatasource.createCategory(name: name.trim());
+  }
+
+  @override
+  Future<void> updateCategory({required String id, required String name}) {
+    return firestoreDatasource.updateCategory(id: id, name: name.trim());
+  }
+
+  @override
+  Future<void> deleteCategory(String id) {
+    return firestoreDatasource.deleteCategory(id);
+  }
+
+  @override
+  Future<void> createProduct({
+    required String name,
+    required double price,
+    required String image,
+    required String categoryId,
+  }) {
+    return firestoreDatasource.createProduct(
+      name: name.trim(),
+      price: price,
+      image: image.trim(),
+      categoryId: categoryId,
+    );
+  }
+
+  @override
+  Future<void> updateProduct({
+    required String id,
+    required String name,
+    required double price,
+    required String image,
+    required String categoryId,
+  }) {
+    return firestoreDatasource.updateProduct(
+      id: id,
+      name: name.trim(),
+      price: price,
+      image: image.trim(),
+      categoryId: categoryId,
+    );
+  }
+
+  @override
+  Future<void> deleteProduct(String id) {
+    return firestoreDatasource.deleteProduct(id);
+  }
+
+  @override
   Future<List<ProductEntity>> getPerfectForYouProducts() => getProducts();
 
   @override

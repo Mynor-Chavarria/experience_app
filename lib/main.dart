@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/local_storage/local_storage_service.dart';
 import 'features/e-commerce/presentation/pages/cart_page.dart';
 import 'features/e-commerce/domain/entities/product_entity.dart';
+import 'features/e-commerce/presentation/pages/admin_products_page.dart';
 import 'features/e-commerce/presentation/pages/product_detail_page.dart';
 import 'features/e-commerce/presentation/pages/products_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
@@ -37,6 +38,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: ProductsPage.routeName,
       builder: (context, state) => const ProductsPage(),
+    ),
+    GoRoute(
+      path: AdminProductsPage.routeName,
+      builder: (context, state) => const AdminProductsPage(),
     ),
     GoRoute(
       path: CartPage.routeName,

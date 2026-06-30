@@ -5,6 +5,7 @@ abstract class AuthRepository {
     required String name,
     required String email,
     required String password,
+    AuthUserRole role = AuthUserRole.client,
   });
 
   Future<AuthUserEntity> signInWithEmailAndPassword({
@@ -13,4 +14,6 @@ abstract class AuthRepository {
   });
 
   Future<void> sendPasswordResetEmail(String email);
+
+  Future<void> signOut();
 }

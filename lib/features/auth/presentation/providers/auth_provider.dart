@@ -1,20 +1,20 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/firebase/firebase_providers.dart';
 import '../../data/datasources/firebase_auth_datasource.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/auth_user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/send_password_reset_email_usecase.dart';
 import '../../domain/usecases/sign_in_with_email_and_password_usecase.dart';
+import '../../domain/usecases/sign_out_usecase.dart';
 import '../../domain/usecases/sign_up_with_email_and_password_usecase.dart';
 
-final firebaseAuthProvider = Provider<FirebaseAuth>((_) {
-  return FirebaseAuth.instance;
-});
-
 final authRemoteDatasourceProvider = Provider<AuthRemoteDatasource>(
-  (ref) => FirebaseAuthRemoteDatasource(ref.watch(firebaseAuthProvider)),
+  (ref) => FirebaseAuthRemoteDatasource(
+    firebaseAuth: ref.watch(firebaseAuthProvider),
+    firestore: ref.watch(firestoreProvider),
+  ),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(
@@ -38,6 +38,10 @@ final sendPasswordResetEmailUsecaseProvider =
       (ref) => SendPasswordResetEmailUsecase(ref.watch(authRepositoryProvider)),
     );
 
+final signOutUsecaseProvider = Provider<SignOutUsecase>(
+  (ref) => SignOutUsecase(ref.watch(authRepositoryProvider)),
+);
+
 class AuthController extends AsyncNotifier<AuthUserEntity?> {
   @override
   AuthUserEntity? build() => null;
@@ -60,6 +64,7 @@ class AuthController extends AsyncNotifier<AuthUserEntity?> {
     required String name,
     required String email,
     required String password,
+    AuthUserRole role = AuthUserRole.client,
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
@@ -67,6 +72,7 @@ class AuthController extends AsyncNotifier<AuthUserEntity?> {
         name: name,
         email: email,
         password: password,
+        role: role,
       ),
     );
     return state.valueOrNull;
@@ -82,6 +88,21 @@ class AuthController extends AsyncNotifier<AuthUserEntity?> {
       return false;
     }
 
+    return true;
+  }
+
+  Future<bool> signOut() async {
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(
+      () => ref.read(signOutUsecaseProvider)(),
+    );
+
+    if (result.hasError) {
+      state = AsyncError(result.error!, result.stackTrace!);
+      return false;
+    }
+
+    state = const AsyncData(null);
     return true;
   }
 }

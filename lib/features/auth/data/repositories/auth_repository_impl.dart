@@ -14,14 +14,18 @@ class AuthRepositoryImpl implements AuthRepository {
     required String name,
     required String email,
     required String password,
+    AuthUserRole role = AuthUserRole.client,
   }) async {
     try {
       return await remoteDatasource.signUpWithEmailAndPassword(
         name: name.trim(),
         email: email.trim(),
         password: password,
+        role: role,
       );
     } on FirebaseAuthException catch (error) {
+      throw AuthException(_messageForCode(error.code));
+    } on FirebaseException catch (error) {
       throw AuthException(_messageForCode(error.code));
     }
   }
@@ -38,6 +42,8 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     } on FirebaseAuthException catch (error) {
       throw AuthException(_messageForCode(error.code));
+    } on FirebaseException catch (error) {
+      throw AuthException(_messageForCode(error.code));
     }
   }
 
@@ -45,6 +51,15 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       await remoteDatasource.sendPasswordResetEmail(email.trim());
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_messageForCode(error.code));
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await remoteDatasource.signOut();
     } on FirebaseAuthException catch (error) {
       throw AuthException(_messageForCode(error.code));
     }
@@ -61,6 +76,8 @@ class AuthRepositoryImpl implements AuthRepository {
       'weak-password' => 'Use a stronger password.',
       'operation-not-allowed' => 'Email and password sign up is not enabled.',
       'network-request-failed' => 'Check your internet connection.',
+      'permission-denied' => 'You do not have permission to access this data.',
+      'unavailable' => 'The service is unavailable. Try again.',
       _ => 'Authentication failed. Try again.',
     };
   }

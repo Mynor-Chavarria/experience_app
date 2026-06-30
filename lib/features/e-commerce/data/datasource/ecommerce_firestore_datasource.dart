@@ -6,6 +6,23 @@ import '../models/product_model.dart';
 abstract class EcommerceFirestoreDatasource {
   Future<List<CategoryModel>> getCategories();
   Future<List<ProductModel>> getProducts({String? categoryId});
+  Future<void> createCategory({required String name});
+  Future<void> updateCategory({required String id, required String name});
+  Future<void> deleteCategory(String id);
+  Future<void> createProduct({
+    required String name,
+    required double price,
+    required String image,
+    required String categoryId,
+  });
+  Future<void> updateProduct({
+    required String id,
+    required String name,
+    required double price,
+    required String image,
+    required String categoryId,
+  });
+  Future<void> deleteProduct(String id);
 }
 
 class EcommerceFirestoreDatasourceImpl implements EcommerceFirestoreDatasource {
@@ -46,5 +63,78 @@ class EcommerceFirestoreDatasourceImpl implements EcommerceFirestoreDatasource {
         .get();
 
     return categorieSnapshot.docs.map(ProductModel.fromFirestore).toList();
+  }
+
+  @override
+  Future<void> createCategory({required String name}) {
+    final currentDate = _formatDate(DateTime.now());
+
+    return firestore.collection('categories').add({
+      'name': name,
+      'createdAt': currentDate,
+      'updatedAt': currentDate,
+    });
+  }
+
+  @override
+  Future<void> updateCategory({required String id, required String name}) {
+    return firestore.collection('categories').doc(id).update({
+      'name': name,
+      'updatedAt': _formatDate(DateTime.now()),
+    });
+  }
+
+  @override
+  Future<void> deleteCategory(String id) {
+    return firestore.collection('categories').doc(id).delete();
+  }
+
+  @override
+  Future<void> createProduct({
+    required String name,
+    required double price,
+    required String image,
+    required String categoryId,
+  }) {
+    final currentDate = _formatDate(DateTime.now());
+
+    return firestore.collection('products').add({
+      'name': name,
+      'price': price,
+      'image': image,
+      'category': firestore.collection('categories').doc(categoryId),
+      'createdAt': currentDate,
+      'updatedAt': currentDate,
+    });
+  }
+
+  @override
+  Future<void> updateProduct({
+    required String id,
+    required String name,
+    required double price,
+    required String image,
+    required String categoryId,
+  }) {
+    return firestore.collection('products').doc(id).update({
+      'name': name,
+      'price': price,
+      'image': image,
+      'category': firestore.collection('categories').doc(categoryId),
+      'updatedAt': _formatDate(DateTime.now()),
+    });
+  }
+
+  @override
+  Future<void> deleteProduct(String id) {
+    return firestore.collection('products').doc(id).delete();
+  }
+
+  String _formatDate(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+
+    return '$year-$month-$day';
   }
 }

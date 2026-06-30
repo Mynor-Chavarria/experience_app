@@ -10,11 +10,13 @@ class SignUpWithEmailAndPasswordUsecase {
     required String name,
     required String email,
     required String password,
+    AuthUserRole role = AuthUserRole.client,
   }) {
     return repository.signUpWithEmailAndPassword(
       name: name,
       email: email,
       password: password,
+      role: role,
     );
   }
 }
