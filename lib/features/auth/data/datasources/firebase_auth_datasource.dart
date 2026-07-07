@@ -65,7 +65,12 @@ class FirebaseAuthRemoteDatasource implements AuthRemoteDatasource {
       'updatedAt': currentDate,
     });
 
-    return AuthUserEntity(id: user.uid, email: userEmail, role: role);
+    return AuthUserEntity(
+      id: user.uid,
+      name: normalizedName,
+      email: userEmail,
+      role: role,
+    );
   }
 
   @override
@@ -86,10 +91,13 @@ class FirebaseAuthRemoteDatasource implements AuthRemoteDatasource {
       );
     }
 
+    final userData = await _getUserData(user.uid);
+
     return AuthUserEntity(
       id: user.uid,
+      name: userData?['name'] as String? ?? user.displayName ?? '',
       email: user.email ?? email,
-      role: await _getRoleForUser(user.uid),
+      role: AuthUserRole.fromValue(userData?['role'] as String?),
     );
   }
 
@@ -103,11 +111,9 @@ class FirebaseAuthRemoteDatasource implements AuthRemoteDatasource {
     return firebaseAuth.signOut();
   }
 
-  Future<AuthUserRole> _getRoleForUser(String userId) async {
+  Future<Map<String, dynamic>?> _getUserData(String userId) async {
     final snapshot = await firestore.collection('users').doc(userId).get();
-    final data = snapshot.data();
-
-    return AuthUserRole.fromValue(data?['role'] as String?);
+    return snapshot.data();
   }
 
   String _formatDate(DateTime date) {

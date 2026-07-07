@@ -264,6 +264,8 @@ class CartNotifier extends Notifier<List<CartItemEntity>> {
     }
     _setAndPersist(updated);
   }
+
+  void clear() => _setAndPersist(const []);
 }
 
 final cartProvider = NotifierProvider<CartNotifier, List<CartItemEntity>>(

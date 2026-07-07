@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../e-commerce/presentation/providers/ecommerce_provider.dart';
 import '../../../onboarding/presentation/widgets/next_action_button.dart';
 import '../../domain/entities/payment_card_entity.dart';
@@ -16,7 +17,11 @@ class CheckoutPage extends ConsumerWidget {
     final cardsAsync = ref.watch(testCardsProvider);
     final selectedCard = ref.watch(selectedPaymentCardProvider);
     final paymentState = ref.watch(paymentControllerProvider);
+    final hasPendingSale = ref
+        .read(paymentControllerProvider.notifier)
+        .hasPendingSale;
     final total = ref.watch(cartTotalProvider);
+    final customer = ref.watch(authControllerProvider).valueOrNull;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -75,8 +80,13 @@ class CheckoutPage extends ConsumerWidget {
             ),
             _PaymentFooter(
               isLoading: paymentState.isLoading,
-              canPay: selectedCard != null && total > 0,
-              onPressed: () => _processPayment(context, ref, total),
+              canPay:
+                  hasPendingSale ||
+                  (selectedCard != null && customer != null && total > 0),
+              label: hasPendingSale ? 'Retry saving sale' : 'Process Payment',
+              onPressed: hasPendingSale
+                  ? () => _retrySaveSale(context, ref)
+                  : () => _processPayment(context, ref, total),
             ),
           ],
         ),
@@ -92,17 +102,64 @@ class CheckoutPage extends ConsumerWidget {
     final selectedCard = ref.read(selectedPaymentCardProvider);
     if (selectedCard == null) return;
 
+    final customer = ref.read(authControllerProvider).valueOrNull;
+    final cartItems = ref.read(cartProvider);
+    if (customer == null || cartItems.isEmpty) return;
+
     final result = await ref
         .read(paymentControllerProvider.notifier)
-        .process(amount: total, card: selectedCard);
+        .process(
+          amount: total,
+          card: selectedCard,
+          customer: customer,
+          cartItems: List.unmodifiable(cartItems),
+        );
 
-    if (!context.mounted || result == null) return;
+    if (!context.mounted) return;
+
+    if (result == null) {
+      final paymentAccepted = ref
+          .read(paymentControllerProvider.notifier)
+          .hasPendingSale;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFDC2626),
+          content: Text(
+            paymentAccepted
+                ? 'Payment accepted, but the sale could not be saved. Retry without paying again.'
+                : 'The payment could not be completed. Please try again.',
+          ),
+        ),
+      );
+      return;
+    }
 
     final color = result.success
         ? const Color(0xFF16A34A)
         : const Color(0xFFDC2626);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(backgroundColor: color, content: Text(result.message)),
+    );
+  }
+
+  Future<void> _retrySaveSale(BuildContext context, WidgetRef ref) async {
+    final result = await ref
+        .read(paymentControllerProvider.notifier)
+        .retrySaveSale();
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: result == null
+            ? const Color(0xFFDC2626)
+            : const Color(0xFF16A34A),
+        content: Text(
+          result == null
+              ? 'The sale still could not be saved. Please contact support.'
+              : 'Payment accepted and sale saved successfully.',
+        ),
+      ),
     );
   }
 }
@@ -434,11 +491,13 @@ class _PaymentFooter extends StatelessWidget {
   const _PaymentFooter({
     required this.isLoading,
     required this.canPay,
+    required this.label,
     required this.onPressed,
   });
 
   final bool isLoading;
   final bool canPay;
+  final String label;
   final VoidCallback onPressed;
 
   @override
@@ -447,7 +506,7 @@ class _PaymentFooter extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
       child: NextActionButton(
         onPressed: canPay ? onPressed : null,
-        label: 'Process Payment',
+        label: label,
         backgroundColor: const Color(0xFF1674EA),
         disabledBackgroundColor: const Color(0xFFBBD8FA),
         isLoading: isLoading,
