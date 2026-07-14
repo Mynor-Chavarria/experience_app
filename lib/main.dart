@@ -15,6 +15,7 @@ import 'features/auth/presentation/pages/sign_up_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
 import 'features/onboarding/presentation/pages/interests_page.dart';
 import 'features/payment/presentation/pages/checkout_page.dart';
+import 'features/sales_dashboard/presentation/pages/sales_dashboard_page.dart';
 
 final GoRouter _router = GoRouter(
   initialLocation: LoginPage.routeName,
@@ -42,6 +43,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: AdminProductsPage.routeName,
       builder: (context, state) => const AdminProductsPage(),
+    ),
+    GoRoute(
+      path: SalesDashboardPage.routeName,
+      builder: (context, state) => const SalesDashboardPage(),
     ),
     GoRoute(
       path: CartPage.routeName,

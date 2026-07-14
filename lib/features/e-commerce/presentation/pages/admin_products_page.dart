@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/pages/login_page.dart';
+import '../../../sales_dashboard/presentation/pages/sales_dashboard_page.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_entity.dart';
 import '../providers/ecommerce_provider.dart';
@@ -80,6 +81,11 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage>
           ),
         ),
         actions: [
+          IconButton(
+            onPressed: () => context.push(SalesDashboardPage.routeName),
+            icon: const Icon(Icons.analytics_rounded, color: Color(0xFF0878FF)),
+            tooltip: 'Sales dashboard',
+          ),
           IconButton(
             onPressed: _signOut,
             icon: const Icon(Icons.logout_rounded, color: Color(0xFF2D2E33)),
