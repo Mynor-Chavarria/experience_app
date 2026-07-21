@@ -4,13 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../e-commerce/presentation/pages/admin_products_page.dart';
+import '../../../e-commerce/presentation/pages/products_page.dart';
 import '../../domain/entities/dashboard_sale_entity.dart';
 import '../providers/sales_dashboard_provider.dart';
 
 class SalesDashboardPage extends ConsumerWidget {
   const SalesDashboardPage({super.key});
 
-  static const routeName = '/admin/sales';
+  static const routeName = '/sales';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,13 +24,15 @@ class SalesDashboardPage extends ConsumerWidget {
       );
     }
 
-    if (user?.isAdmin != true) {
+    if (user == null) {
       return const Scaffold(
-        body: Center(child: Text('Admin access is required.')),
+        body: Center(child: Text('Please sign in to view the dashboard.')),
       );
     }
 
-    final salesState = ref.watch(salesStreamProvider);
+    final customerId = user.isAdmin ? null : user.id;
+    final salesState = ref.watch(salesStreamProvider(customerId));
+    final isAdmin = user.isAdmin;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7F8),
@@ -37,21 +40,23 @@ class SalesDashboardPage extends ConsumerWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          onPressed: () => context.go(AdminProductsPage.routeName),
+          onPressed: () => context.go(
+            isAdmin ? AdminProductsPage.routeName : ProductsPage.routeName,
+          ),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text(
-          'Sales',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: Text(
+          isAdmin ? 'Sales' : 'My purchases',
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       body: salesState.when(
-        data: (sales) => _DashboardContent(sales: sales),
+        data: (sales) => _DashboardContent(sales: sales, isAdmin: isAdmin),
         loading: () =>
             const Center(child: CircularProgressIndicator(strokeWidth: 2.4)),
         error: (error, _) => _DashboardError(
           message: error.toString(),
-          onRetry: () => ref.invalidate(salesStreamProvider),
+          onRetry: () => ref.invalidate(salesStreamProvider(customerId)),
         ),
       ),
     );
@@ -59,9 +64,10 @@ class SalesDashboardPage extends ConsumerWidget {
 }
 
 class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({required this.sales});
+  const _DashboardContent({required this.sales, required this.isAdmin});
 
   final List<DashboardSaleEntity> sales;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -74,15 +80,16 @@ class _DashboardContent extends StatelessWidget {
           total: _money(summary.revenue, summary.currency),
           saleCount: summary.saleCount,
           itemCount: summary.itemCount,
+          totalLabel: isAdmin ? 'Total revenue' : 'Total spent',
         ),
         const SizedBox(height: 24),
-        const Text(
-          'Recent sales',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        Text(
+          isAdmin ? 'Recent sales' : 'Recent purchases',
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 10),
         if (sales.isEmpty)
-          const _EmptySales()
+          _EmptySales(isAdmin: isAdmin)
         else
           _SalesList(sales: sales.take(10).toList(growable: false)),
       ],
@@ -95,11 +102,13 @@ class _TotalCard extends StatelessWidget {
     required this.total,
     required this.saleCount,
     required this.itemCount,
+    required this.totalLabel,
   });
 
   final String total;
   final int saleCount;
   final int itemCount;
+  final String totalLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -113,9 +122,9 @@ class _TotalCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Total revenue',
-            style: TextStyle(color: Color(0xFF6D717A), fontSize: 14),
+          Text(
+            totalLabel,
+            style: const TextStyle(color: Color(0xFF6D717A), fontSize: 14),
           ),
           const SizedBox(height: 6),
           Text(
@@ -219,7 +228,9 @@ class _SaleTile extends StatelessWidget {
 }
 
 class _EmptySales extends StatelessWidget {
-  const _EmptySales();
+  const _EmptySales({required this.isAdmin});
+
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -231,9 +242,9 @@ class _EmptySales extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE9E9EC)),
       ),
-      child: const Text(
-        'No sales registered yet.',
-        style: TextStyle(color: Color(0xFF6D717A)),
+      child: Text(
+        isAdmin ? 'No sales registered yet.' : 'You have no purchases yet.',
+        style: const TextStyle(color: Color(0xFF6D717A)),
       ),
     );
   }

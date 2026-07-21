@@ -83,7 +83,10 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage>
         actions: [
           IconButton(
             onPressed: () => context.push(SalesDashboardPage.routeName),
-            icon: const Icon(Icons.analytics_rounded, color: Color(0xFF0878FF)),
+            icon: const Icon(
+              Icons.dashboard_outlined,
+              color: Color(0xFF2D2E33),
+            ),
             tooltip: 'Sales dashboard',
           ),
           IconButton(

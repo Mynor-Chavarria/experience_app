@@ -5,11 +5,13 @@ class EcommerceHomeAppBar extends StatelessWidget {
     super.key,
     required this.cartCount,
     required this.onCartTap,
+    required this.onDashboardTap,
     required this.onSignOutTap,
   });
 
   final int cartCount;
   final VoidCallback onCartTap;
+  final VoidCallback onDashboardTap;
   final VoidCallback onSignOutTap;
 
   @override
@@ -28,7 +30,15 @@ class EcommerceHomeAppBar extends StatelessWidget {
             tooltip: 'Sign out',
           ),
           const Spacer(),
-          const Icon(Icons.favorite_border, size: 34, color: Color(0xFF2D2E33)),
+          IconButton(
+            onPressed: onDashboardTap,
+            icon: const Icon(
+              Icons.dashboard_outlined,
+              size: 30,
+              color: Color(0xFF2D2E33),
+            ),
+            tooltip: 'Dashboard',
+          ),
           const SizedBox(width: 12),
           GestureDetector(
             onTap: onCartTap,

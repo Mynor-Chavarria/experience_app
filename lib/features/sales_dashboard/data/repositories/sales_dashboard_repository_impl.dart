@@ -8,5 +8,6 @@ class SalesDashboardRepositoryImpl implements SalesDashboardRepository {
   final SalesDashboardFirestoreDatasource datasource;
 
   @override
-  Stream<List<DashboardSaleEntity>> watchSales() => datasource.watchSales();
+  Stream<List<DashboardSaleEntity>> watchSales({String? customerId}) =>
+      datasource.watchSales(customerId: customerId);
 }

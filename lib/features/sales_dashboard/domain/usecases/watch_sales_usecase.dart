@@ -6,5 +6,6 @@ class WatchSalesUsecase {
 
   final SalesDashboardRepository repository;
 
-  Stream<List<DashboardSaleEntity>> call() => repository.watchSales();
+  Stream<List<DashboardSaleEntity>> call({String? customerId}) =>
+      repository.watchSales(customerId: customerId);
 }

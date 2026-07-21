@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../auth/presentation/pages/login_page.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../sales_dashboard/presentation/pages/sales_dashboard_page.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_entity.dart';
 import '../providers/ecommerce_provider.dart';
@@ -62,6 +63,8 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                     EcommerceHomeAppBar(
                       cartCount: cartCount,
                       onCartTap: () => context.push(CartPage.routeName),
+                      onDashboardTap: () =>
+                          context.push(SalesDashboardPage.routeName),
                       onSignOutTap: _signOut,
                     ),
                     HomeBannerCarousel(

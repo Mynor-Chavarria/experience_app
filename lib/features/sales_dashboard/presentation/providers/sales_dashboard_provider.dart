@@ -23,6 +23,7 @@ final watchSalesUsecaseProvider = Provider<WatchSalesUsecase>(
 );
 
 final salesStreamProvider =
-    StreamProvider.autoDispose<List<DashboardSaleEntity>>(
-      (ref) => ref.watch(watchSalesUsecaseProvider)(),
+    StreamProvider.autoDispose.family<List<DashboardSaleEntity>, String?>(
+      (ref, customerId) =>
+          ref.watch(watchSalesUsecaseProvider)(customerId: customerId),
     );
