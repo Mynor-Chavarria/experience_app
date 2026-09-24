@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/firebase/firebase_providers.dart';
+import '../../../../core/messaging/device_messaging_service.dart';
 import '../../data/datasources/firebase_auth_datasource.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/auth_user_entity.dart';
@@ -44,7 +47,17 @@ final signOutUsecaseProvider = Provider<SignOutUsecase>(
 
 class AuthController extends AsyncNotifier<AuthUserEntity?> {
   @override
-  AuthUserEntity? build() => null;
+  AuthUserEntity? build() {
+    final messagingService = ref.read(deviceMessagingServiceProvider);
+    unawaited(messagingService.initialize());
+
+    final currentUserId = ref.read(firebaseAuthProvider).currentUser?.uid;
+    if (currentUserId != null) {
+      unawaited(messagingService.registerCurrentDeviceForUser(currentUserId));
+    }
+
+    return null;
+  }
 
   Future<AuthUserEntity?> signIn({
     required String email,
@@ -57,7 +70,13 @@ class AuthController extends AsyncNotifier<AuthUserEntity?> {
         password: password,
       ),
     );
-    return state.valueOrNull;
+    final user = state.valueOrNull;
+    if (user != null) {
+      await ref
+          .read(deviceMessagingServiceProvider)
+          .registerCurrentDeviceForUser(user.id);
+    }
+    return user;
   }
 
   Future<AuthUserEntity?> signUp({
@@ -75,7 +94,13 @@ class AuthController extends AsyncNotifier<AuthUserEntity?> {
         role: role,
       ),
     );
-    return state.valueOrNull;
+    final user = state.valueOrNull;
+    if (user != null) {
+      await ref
+          .read(deviceMessagingServiceProvider)
+          .registerCurrentDeviceForUser(user.id);
+    }
+    return user;
   }
 
   Future<bool> sendPasswordResetEmail(String email) async {
@@ -93,6 +118,7 @@ class AuthController extends AsyncNotifier<AuthUserEntity?> {
 
   Future<bool> signOut() async {
     state = const AsyncLoading();
+    await ref.read(deviceMessagingServiceProvider).unregisterCurrentDevice();
     final result = await AsyncValue.guard(
       () => ref.read(signOutUsecaseProvider)(),
     );

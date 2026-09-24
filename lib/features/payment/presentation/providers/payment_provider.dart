@@ -102,6 +102,7 @@ class PaymentController extends AsyncNotifier<PaymentResultEntity?> {
                 (item) => SaleItemEntity(
                   productId: item.product.id,
                   name: item.product.name,
+                  image: item.product.image,
                   unitPrice: item.product.price,
                   quantity: item.quantity,
                   colorName: item.colorName,

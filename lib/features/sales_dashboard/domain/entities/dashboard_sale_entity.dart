@@ -1,5 +1,6 @@
 class DashboardSaleEntity {
   const DashboardSaleEntity({
+    required this.id,
     required this.customerName,
     required this.total,
     required this.itemCount,
@@ -7,6 +8,7 @@ class DashboardSaleEntity {
     required this.createdAt,
   });
 
+  final String id;
   final String customerName;
   final double total;
   final int itemCount;

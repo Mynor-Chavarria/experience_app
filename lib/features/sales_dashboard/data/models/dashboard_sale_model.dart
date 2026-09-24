@@ -15,6 +15,7 @@ class DashboardSaleModel {
         : <String, dynamic>{};
 
     return DashboardSaleEntity(
+      id: document.id,
       customerName: _customerName(data['customer']),
       total: (data['total'] as num?)?.toDouble() ?? 0,
       itemCount: (data['itemCount'] as num?)?.toInt() ?? 0,

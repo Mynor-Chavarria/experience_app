@@ -6,6 +6,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../e-commerce/presentation/pages/admin_products_page.dart';
 import '../../../e-commerce/presentation/pages/products_page.dart';
 import '../../domain/entities/dashboard_sale_entity.dart';
+import 'sale_detail_page.dart';
 import '../providers/sales_dashboard_provider.dart';
 
 class SalesDashboardPage extends ConsumerWidget {
@@ -208,6 +209,7 @@ class _SaleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      onTap: () => context.go(SaleDetailPage.location(sale.id)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       title: Text(
         sale.customerName,

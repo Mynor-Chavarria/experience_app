@@ -9,7 +9,24 @@
             "flutterMode": "debug",
             "args": [
                 "--dart-define=ENV=dev",
-                "--dart-define=API_BASE_URL=https://dev.api.experience.app"
+                "--dart-define=API_BASE_URL=https://dev.api.experience.app",
+                "--dart-define=CLOUDINARY_CLOUD_NAME=mychava",
+                "--dart-define=CLOUDINARY_UPLOAD_PRESET=flutterApp"
+            ]
+        },
+        {
+            "name": "Dev Emulator (debug)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "args": [
+                "--dart-define=ENV=dev",
+                "--dart-define=USE_FIREBASE_EMULATORS=true",
+                "--dart-define=FIREBASE_EMULATOR_HOST=192.168.1.106",
+                //"--dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2",
+                "--dart-define=API_BASE_URL=https://dev.api.experience.app",
+                "--dart-define=CLOUDINARY_CLOUD_NAME=mychava",
+                "--dart-define=CLOUDINARY_UPLOAD_PRESET=flutterApp"
             ]
         },
         {

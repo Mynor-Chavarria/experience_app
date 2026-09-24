@@ -9,7 +9,9 @@ abstract class EcommerceRepository {
   Future<void> createCategory({required String name});
   Future<void> updateCategory({required String id, required String name});
   Future<void> deleteCategory(String id);
+  String createProductId();
   Future<void> createProduct({
+    required String id,
     required String name,
     required double price,
     required String image,

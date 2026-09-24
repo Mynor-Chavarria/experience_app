@@ -1,0 +1,4 @@
+<resources>
+    <string name="purchase_notifications_channel_id">purchase_updates</string>
+    <string name="purchase_notifications_channel_name">Compras</string>
+</resources>

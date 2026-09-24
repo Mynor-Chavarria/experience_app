@@ -44,6 +44,7 @@ class SaleItemEntity {
     required this.quantity,
     required this.colorName,
     required this.size,
+    this.image = '',
   });
 
   final String productId;
@@ -52,6 +53,7 @@ class SaleItemEntity {
   final int quantity;
   final String colorName;
   final String size;
+  final String image;
 
   double get subtotal => unitPrice * quantity;
 }

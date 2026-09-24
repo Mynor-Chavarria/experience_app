@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../e-commerce/presentation/pages/products_page.dart';
 import '../../../e-commerce/presentation/providers/ecommerce_provider.dart';
 import '../../../onboarding/presentation/widgets/next_action_button.dart';
 import '../../domain/entities/payment_card_entity.dart';
@@ -59,17 +61,9 @@ class CheckoutPage extends ConsumerWidget {
                       onRetry: () => ref.invalidate(testCardsProvider),
                     ),
                     data: (cards) {
-                      final initialCard =
-                          selectedCard ?? (cards.isEmpty ? null : cards.first);
-                      if (selectedCard == null && initialCard != null) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          ref.read(selectedPaymentCardProvider.notifier).state =
-                              initialCard;
-                        });
-                      }
                       return _CreditCardMethod(
                         cards: cards,
-                        selectedCard: initialCard,
+                        selectedCard: selectedCard,
                       );
                     },
                   ),
@@ -134,11 +128,21 @@ class CheckoutPage extends ConsumerWidget {
       return;
     }
 
-    final color = result.success
-        ? const Color(0xFF16A34A)
-        : const Color(0xFFDC2626);
+    if (result.success) {
+      _finishCheckout(
+        context,
+        ref,
+        message: result.message,
+        backgroundColor: const Color(0xFF16A34A),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(backgroundColor: color, content: Text(result.message)),
+      SnackBar(
+        backgroundColor: const Color(0xFFDC2626),
+        content: Text(result.message),
+      ),
     );
   }
 
@@ -149,18 +153,47 @@ class CheckoutPage extends ConsumerWidget {
 
     if (!context.mounted) return;
 
+    if (result != null) {
+      _finishCheckout(
+        context,
+        ref,
+        message: 'Payment accepted and sale saved successfully.',
+        backgroundColor: const Color(0xFF16A34A),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: result == null
-            ? const Color(0xFFDC2626)
-            : const Color(0xFF16A34A),
+      const SnackBar(
+        backgroundColor: Color(0xFFDC2626),
         content: Text(
-          result == null
-              ? 'The sale still could not be saved. Please contact support.'
-              : 'Payment accepted and sale saved successfully.',
+          'The sale still could not be saved. Please contact support.',
         ),
       ),
     );
+  }
+
+  void _finishCheckout(
+    BuildContext context,
+    WidgetRef ref, {
+    required String message,
+    required Color backgroundColor,
+  }) {
+    ref.read(selectedPaymentCardProvider.notifier).state = null;
+    ref.read(billingSameAsShippingProvider.notifier).state = true;
+
+    final messenger = ScaffoldMessenger.of(context);
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(ProductsPage.routeName);
+    }
+
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(backgroundColor: backgroundColor, content: Text(message)),
+      );
   }
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/pages/login_page.dart';
@@ -169,6 +170,10 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage>
       return;
     }
 
+    final productId =
+        product?.id ??
+        ref.read(adminCatalogControllerProvider.notifier).createProductId();
+
     final result = await showModalBottomSheet<_ProductFormResult>(
       context: context,
       isScrollControlled: true,
@@ -176,8 +181,14 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) =>
-          _ProductFormSheet(product: product, categories: categories),
+      builder: (context) => _ProductFormSheet(
+        productId: productId,
+        product: product,
+        categories: categories,
+        uploadImage: ref
+            .read(cloudinaryImageUploadServiceProvider)
+            .uploadProductImage,
+      ),
     );
 
     if (result == null || !mounted) return;
@@ -185,6 +196,7 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage>
     final controller = ref.read(adminCatalogControllerProvider.notifier);
     final success = product == null
         ? await controller.createProduct(
+            id: productId,
             name: result.name,
             price: result.price,
             image: result.image,
@@ -625,10 +637,18 @@ class _IconAction extends StatelessWidget {
 }
 
 class _ProductFormSheet extends StatefulWidget {
-  const _ProductFormSheet({required this.categories, this.product});
+  const _ProductFormSheet({
+    required this.productId,
+    required this.categories,
+    required this.uploadImage,
+    this.product,
+  });
 
+  final String productId;
   final ProductEntity? product;
   final List<CategoryEntity> categories;
+  final Future<String> Function(XFile file, {required String productId})
+  uploadImage;
 
   @override
   State<_ProductFormSheet> createState() => _ProductFormSheetState();
@@ -636,10 +656,15 @@ class _ProductFormSheet extends StatefulWidget {
 
 class _ProductFormSheetState extends State<_ProductFormSheet> {
   final _formKey = GlobalKey<FormState>();
+  final _imagePicker = ImagePicker();
   late final TextEditingController _nameController;
   late final TextEditingController _priceController;
-  late final TextEditingController _imageController;
   late String _categoryId;
+  late String _currentImageUrl;
+  XFile? _selectedImage;
+  Uint8List? _selectedImageBytes;
+  String? _imageError;
+  bool _isUploading = false;
 
   @override
   void initState() {
@@ -649,7 +674,7 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
     _priceController = TextEditingController(
       text: product == null ? '' : product.price.toStringAsFixed(2),
     );
-    _imageController = TextEditingController(text: product?.image ?? '');
+    _currentImageUrl = product?.image ?? '';
     final productCategoryId = product?.categoryId;
     final hasProductCategory = widget.categories.any(
       (category) => category.id == productCategoryId,
@@ -663,7 +688,6 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
   void dispose() {
     _nameController.dispose();
     _priceController.dispose();
-    _imageController.dispose();
     super.dispose();
   }
 
@@ -699,11 +723,13 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
               textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 14),
-            _AdminTextField(
-              controller: _imageController,
-              label: 'Image URL',
-              keyboardType: TextInputType.url,
-              textInputAction: TextInputAction.next,
+            _ProductImagePicker(
+              imageUrl: _currentImageUrl,
+              imageBytes: _selectedImageBytes,
+              errorText: _imageError,
+              isUploading: _isUploading,
+              onPick: _pickImage,
+              onClear: _clearImage,
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
@@ -726,9 +752,17 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
             ),
             const SizedBox(height: 22),
             FilledButton.icon(
-              onPressed: _submit,
-              icon: const Icon(Icons.save_outlined),
-              label: const Text('Save'),
+              onPressed: _isUploading ? null : _submit,
+              icon: _isUploading
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.save_outlined),
+              label: Text(_isUploading ? 'Uploading' : 'Save'),
               style: _primaryButtonStyle,
             ),
           ],
@@ -737,17 +771,157 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
     );
   }
 
-  void _submit() {
+  Future<void> _pickImage() async {
+    try {
+      final pickedImage = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1600,
+      );
+      if (pickedImage == null) return;
+
+      final bytes = await pickedImage.readAsBytes();
+      if (!mounted) return;
+
+      setState(() {
+        _selectedImage = pickedImage;
+        _selectedImageBytes = bytes;
+        _imageError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _imageError = 'Could not select the image.';
+      });
+    }
+  }
+
+  void _clearImage() {
+    setState(() {
+      _currentImageUrl = '';
+      _selectedImage = null;
+      _selectedImageBytes = null;
+      _imageError = null;
+    });
+  }
+
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+
+    var imageUrl = _currentImageUrl;
+    final imageToUpload = _selectedImage;
+
+    if (imageToUpload != null) {
+      setState(() {
+        _isUploading = true;
+        _imageError = null;
+      });
+
+      try {
+        imageUrl = await widget.uploadImage(
+          imageToUpload,
+          productId: widget.productId,
+        );
+      } catch (error) {
+        if (!mounted) return;
+        setState(() {
+          _isUploading = false;
+          _imageError = error.toString();
+        });
+        return;
+      }
+    }
+
+    if (!mounted) return;
 
     Navigator.of(context).pop(
       _ProductFormResult(
         name: _nameController.text.trim(),
         price: double.parse(_priceController.text.trim()),
-        image: _imageController.text.trim(),
+        image: imageUrl.trim(),
         categoryId: _categoryId,
       ),
     );
+  }
+}
+
+class _ProductImagePicker extends StatelessWidget {
+  const _ProductImagePicker({
+    required this.imageUrl,
+    required this.imageBytes,
+    required this.errorText,
+    required this.isUploading,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  final String imageUrl;
+  final Uint8List? imageBytes;
+  final String? errorText;
+  final bool isUploading;
+  final VoidCallback onPick;
+  final VoidCallback onClear;
+
+  bool get _hasImage => imageBytes != null || imageUrl.isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    return InputDecorator(
+      decoration: _inputDecoration(
+        'Product image',
+      ).copyWith(errorText: errorText),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              width: 82,
+              height: 82,
+              color: const Color(0xFFEFF2F7),
+              child: _buildPreview(),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: isUploading ? null : onPick,
+                  icon: const Icon(Icons.photo_library_outlined, size: 18),
+                  label: Text(_hasImage ? 'Change image' : 'Choose image'),
+                  style: OutlinedButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+                if (_hasImage)
+                  IconButton(
+                    onPressed: isUploading ? null : onClear,
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Remove image',
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPreview() {
+    final bytes = imageBytes;
+    if (bytes != null) {
+      return Image.memory(bytes, fit: BoxFit.cover);
+    }
+
+    if (imageUrl.isNotEmpty) {
+      return Image.network(imageUrl, fit: BoxFit.cover);
+    }
+
+    return const Icon(Icons.inventory_2_outlined, color: Color(0xFF7D808A));
   }
 }
 

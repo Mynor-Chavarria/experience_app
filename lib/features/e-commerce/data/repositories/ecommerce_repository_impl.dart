@@ -69,13 +69,18 @@ class EcommerceRepositoryImpl implements EcommerceRepository {
   }
 
   @override
+  String createProductId() => firestoreDatasource.createProductId();
+
+  @override
   Future<void> createProduct({
+    required String id,
     required String name,
     required double price,
     required String image,
     required String categoryId,
   }) {
     return firestoreDatasource.createProduct(
+      id: id,
       name: name.trim(),
       price: price,
       image: image.trim(),

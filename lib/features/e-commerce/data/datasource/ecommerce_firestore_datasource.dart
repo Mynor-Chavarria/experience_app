@@ -9,7 +9,9 @@ abstract class EcommerceFirestoreDatasource {
   Future<void> createCategory({required String name});
   Future<void> updateCategory({required String id, required String name});
   Future<void> deleteCategory(String id);
+  String createProductId();
   Future<void> createProduct({
+    required String id,
     required String name,
     required double price,
     required String image,
@@ -90,7 +92,11 @@ class EcommerceFirestoreDatasourceImpl implements EcommerceFirestoreDatasource {
   }
 
   @override
+  String createProductId() => firestore.collection('products').doc().id;
+
+  @override
   Future<void> createProduct({
+    required String id,
     required String name,
     required double price,
     required String image,
@@ -98,7 +104,7 @@ class EcommerceFirestoreDatasourceImpl implements EcommerceFirestoreDatasource {
   }) {
     final currentDate = _formatDate(DateTime.now());
 
-    return firestore.collection('products').add({
+    return firestore.collection('products').doc(id).set({
       'name': name,
       'price': price,
       'image': image,

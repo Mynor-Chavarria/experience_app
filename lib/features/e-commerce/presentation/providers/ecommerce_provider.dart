@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
 
+import '../../../../core/cloudinary/cloudinary_image_upload_service.dart';
 import '../../../../core/firebase/firebase_providers.dart';
 import '../../../../core/local_storage/local_storage_service.dart';
 import '../../data/datasource/ecommerce_firestore_datasource.dart';
@@ -26,6 +28,13 @@ import '../../domain/usecases/update_product_usecase.dart';
 final ecommerceLocalDatasourceProvider = Provider<EcommerceLocalDatasource>(
   (_) => EcommerceLocalDatasourceImpl(),
 );
+
+final dioProvider = Provider<Dio>((_) => Dio());
+
+final cloudinaryImageUploadServiceProvider =
+    Provider<CloudinaryImageUploadService>(
+      (ref) => CloudinaryImageUploadService(ref.watch(dioProvider)),
+    );
 
 final ecommerceFirestoreDatasourceProvider =
     Provider<EcommerceFirestoreDatasource>(
@@ -128,7 +137,12 @@ class AdminCatalogController extends AsyncNotifier<void> {
     return _run(() => ref.read(deleteCategoryUsecaseProvider)(id));
   }
 
+  String createProductId() {
+    return ref.read(ecommerceRepositoryProvider).createProductId();
+  }
+
   Future<bool> createProduct({
+    required String id,
     required String name,
     required double price,
     required String image,
@@ -136,6 +150,7 @@ class AdminCatalogController extends AsyncNotifier<void> {
   }) {
     return _run(
       () => ref.read(createProductUsecaseProvider)(
+        id: id,
         name: name,
         price: price,
         image: image,
